@@ -1,0 +1,46 @@
+swagger: "2.0"
+info:
+  title: MDF Notice API Gateway
+  description: API Gateway for MDF Troubled Loan Notice Agent
+  version: "3.0.0"
+host: mdf-notice-gateway-7gd2yddj.uc.gateway.dev
+schemes:
+  - https
+produces:
+  - application/json
+x-google-backend:
+  address: https://mdf-notice-api-584168689207.us-central1.run.app
+  deadline: 300.0
+  path_translation: APPEND_PATH_TO_ADDRESS
+paths:
+  /**:
+    get:
+      summary: Wildcard GET handler
+      operationId: wildcardGet
+      responses:
+        "200":
+          description: Success
+    post:
+      summary: Wildcard POST handler
+      operationId: wildcardPost
+      responses:
+        "200":
+          description: Success
+    put:
+      summary: Wildcard PUT handler
+      operationId: wildcardPut
+      responses:
+        "200":
+          description: Success
+    delete:
+      summary: Wildcard DELETE handler
+      operationId: wildcardDelete
+      responses:
+        "200":
+          description: Success
+    patch:
+      summary: Wildcard PATCH handler
+      operationId: wildcardPatch
+      responses:
+        "200":
+          description: Success

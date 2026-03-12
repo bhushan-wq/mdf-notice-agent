@@ -1,0 +1,64 @@
+# Sensitive credential files - DO NOT COMMIT
+credentials/
+service-account-key.json
+oauth_credentials.json
+gmail_token.pickle
+nudesk-mdf-*.json
+*.pickle
+
+# Python
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# Generated output files
+output/
+Generated_Notices/
+Generated_Notices_PDF/
+Test_Output/
+Review_Queue_Output.csv
+Notice_Audit_Log.csv
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Claude Code local settings
+.claude/
+
+# OS files
+Thumbs.db
+.directory
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+
+# CSV data files (optional - uncomment if you want to exclude all CSVs)
+# *.csv
+
+# Deployment artifacts
+cloud-run-deploy.zip
+
+# Local testing
+.pytest_cache/
+.coverage
+htmlcov/

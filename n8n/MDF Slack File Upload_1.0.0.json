@@ -1,0 +1,216 @@
+{
+  "name": "MDF Slack File Upload_1.0.0",
+  "nodes": [
+    {
+      "parameters": {
+        "trigger": [
+          "file_share"
+        ],
+        "channelId": {
+          "__rl": true,
+          "value": "C0ABWE3CGHM",
+          "mode": "id"
+        },
+        "downloadFiles": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8867a195-3058-42f7-ab79-5bd825f41d87",
+      "name": "Slack Trigger",
+      "webhookId": "c6faa5f8-9432-434b-a3cb-586e43805a45",
+      "credentials": {
+        "slackApi": {
+          "id": "GKFTeQzxUwdPReTA",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "get",
+        "fileId": "={{ $json.file_id }}"
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        256,
+        0
+      ],
+      "id": "96ead171-a150-4f5e-ad2d-043f021d6862",
+      "name": "Get a file",
+      "webhookId": "2d5f262d-e2e3-4208-9909-62d422c6dbb2",
+      "credentials": {
+        "slackApi": {
+          "id": "GKFTeQzxUwdPReTA",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url_private_download }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        464,
+        0
+      ],
+      "id": "ba6101d0-17b9-4431-a55f-22e66aac2f0a",
+      "name": "HTTP Request - Download File",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tsniMUSfbw5wnfbe",
+          "name": "Header Auth account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const csvContent = $input.first().json.data;\nconst base64Content = Buffer.from(csvContent).toString('base64');\n\nreturn [{\n  json: {\n    csv_content: base64Content,\n    csv_filename: $('Get a file').first().json.name\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "05517b99-265c-4e48-a886-17d2e4d78638",
+      "name": "Code - Base64 Encode"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mdf-notice-gateway-7gd2yddj.uc.gateway.dev/api/review-queue?key=AIzaSyAU3TZO62QTzfNvXI7QMj6erRqx4edBPnI",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "mdf-notice-agent-key-2024"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"csv_content\": \"{{ $json.csv_content }}\",\n  \"csv_filename\": \"{{ $json.csv_filename }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        880,
+        0
+      ],
+      "id": "a461155a-1788-4467-b814-4f238d6e44a6",
+      "name": "HTTP Request - Call API"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "C0ABWE3CGHM"
+        },
+        "messageType": "block",
+        "blocksUi": "={\n  \"blocks\": [\n    {\n      \"type\": \"section\",\n      \"text\": {\n        \"type\": \"mrkdwn\",\n        \"text\": \"✅ *Loan CSV Processed*\\n• Records processed: {{ $json.records_processed }}\\n• Records flagged: {{ $json.records_flagged }}\\n• Batch ID: `{{ $json.batch_id }}`\"\n      }\n    },\n    {\n      \"type\": \"section\",\n      \"text\": {\n        \"type\": \"mrkdwn\",\n        \"text\": \"📊 *Review Queue:* {{ $json.spreadsheet_url }}\"\n      }\n    },\n    {\n      \"type\": \"actions\",\n      \"elements\": [\n        {\n          \"type\": \"button\",\n          \"text\": {\n            \"type\": \"plain_text\",\n            \"text\": \"✅ Generate Drafts\",\n            \"emoji\": true\n          },\n          \"style\": \"primary\",\n          \"action_id\": \"generate_drafts\",\n          \"value\": \"create_drafts\"\n        }\n      ]\n    }\n  ]\n}",
+        "text": "=✅ *Loan CSV Processed*  - Records processed: {{ $json.records_processed }} - Records flagged: {{ $json.records_flagged }} - Batch ID: {{ $json.batch_id }}  📊 *Review Queue:* {{ $json.spreadsheet_url }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1088,
+        0
+      ],
+      "id": "5b1dda03-b3e7-4bc6-81c8-dd58450175a4",
+      "name": "Send a message",
+      "webhookId": "0160ebc5-ffa3-43de-9847-88923c580e9e",
+      "credentials": {
+        "slackApi": {
+          "id": "GKFTeQzxUwdPReTA",
+          "name": "Slack account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Download File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Download File": {
+      "main": [
+        [
+          {
+            "node": "Code - Base64 Encode",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Base64 Encode": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Call API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Call API": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9a8ea5de-4180-45c6-92ed-df3d3f3f67a8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bf6192c067907d7c5af9d73a2b30885c098fa90188075984c036c7ead1da0cb2"
+  },
+  "id": "vdpZI776xwOSPR0S",
+  "tags": []
+}
